@@ -2,12 +2,12 @@
 
 A dual-edition, standalone desktop suite for **compliant, high-performance web crawling** with **offline local AI structured extraction (Ollama)**, engineered independently in both **Go (Wails v2)** and **Rust (Tauri v2)**.
 
-## Editions
+## Editions & Release Sizes
 
-| Edition | Directory | Stack | Status |
-| :--- | :--- | :--- | :--- |
-| **Go Edition** | `go-crawler/` | Go + Wails v2 + SQLite WAL + Ollama API | **Released (`go-v1.0.0`)** |
-| **Rust Edition** | `rust-crawler/` | Rust + Tauri v2 + Tokio + `lol_html` + SQLite WAL + Ollama API | **Released (`rust-v1.0.0`)** |
+| Edition | Directory | Stack | Linux Binary / Package | Windows Binary / Installer | Release |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Go Edition** | `go-crawler/` | Go + Wails v2 + SQLite WAL + Ollama API | `13.9 MB` binary | `14.9 MB` `.exe` | `go-v1.0.0` |
+| **Rust Edition** | `rust-crawler/` | Rust + Tauri v2 + Tokio + `lol_html` + SQLite WAL + Ollama API | `8.83 MB` binary / `4.17 MB` `.deb` | `7.19 MB` `.exe` / `2.84 MB` setup | `rust-v1.0.0` |
 
 ## Key Capabilities
 - **Strict Legal Compliance (RFC 9309):** Cached `robots.txt` validation with request coalescing, per-domain `Token Bucket` rate limiting, `Retry-After` & exponential backoff (`429`/`503`), and `ETag`/`If-Modified-Since` conditional fetching (`304 Not Modified`).
@@ -24,19 +24,17 @@ cd go-crawler
 go test -v -race ./internal/...
 wails build -tags webkit2_41
 WEBKIT_DISABLE_DMABUF_RENDERER=1 ./build/bin/legal-ai-crawler-go
+```
 
-Rust Edition
-Bash
-
+### Rust Edition
+```bash
 cd rust-crawler/src-tauri
 cargo test -- --nocapture
 cargo tauri build --bundles deb
 WEBKIT_DISABLE_DMABUF_RENDERER=1 ./target/release/legal-ai-crawler-rust
+```
 
-Author
-
-المهندس علي عاصف
-
-© 2026 The hackers Ali Al-Kazaly (علي عاصف) – aLi GeNiUs
-
-🔗 https://www.youtube.com/@aLiGeNiUs.TheHackers
+## Author
+**المهندس علي عاصف**  
+© 2026 **The hackers** Ali Al-Kazaly (علي عاصف) – **aLi GeNiUs**  
+🔗 [https://www.youtube.com/@aLiGeNiUs.TheHackers](https://www.youtube.com/@aLiGeNiUs.TheHackers)

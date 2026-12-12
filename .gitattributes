@@ -1,0 +1,4 @@
+go-crawler/frontend/wailsjs/** linguist-generated=true
+shared/locales/** linguist-vendored=true
+go-crawler/frontend/locales/** linguist-generated=true
+rust-crawler/frontend/locales/** linguist-generated=true
