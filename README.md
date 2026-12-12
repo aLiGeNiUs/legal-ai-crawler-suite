@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🕷️ Legal AI Crawler Suite (Go & Rust Editions — v1.0.1)
+# 🕷️ Legal AI Crawler Suite (Go & Rust Editions — v1.1.0)
 ### المنصة المستقلة متعددة اللغات للزحف الشبكي القانوني فائق الأداء والاستخراج بالذكاء الاصطناعي المحلي (Ollama)
 ### Dual-Edition Multi-Language Compliant Web Crawler & Local AI (Ollama) Structured Extraction Suite
 
@@ -61,8 +61,8 @@
 **Legal AI Crawler Suite** هي منصة سطح مكتب مفتوحة المصدر متعددة اللغات (**9 لغات**) مصممة للباحثين، ومهندسي البيانات، ومختصي الأمن السيبراني، لبناء مجموعات بيانات معرفية نظيفة من الصفحات العامة **بامتثال قانوني وأخلاقي صارم**، مع استهلاك منخفض جداً للذاكرة وقدرة كاملة على استخراج معلومات مهيكلة بصيغة `JSON` عبر نماذج الذكاء الاصطناعي المحلية (**Ollama**) دون إرسال أي بيانات إلى خوادم سحابية.
 
 تُبنى المنصة وتُصدر في **نسختين مستقلتين تماماً** بنفس الخوارزميات والواجهة والمواصفات لإتاحة المقارنة والاختيار الحر:
-* **نسخة Rust (`rust-v1.0.1`):** مبنية بـ **Tauri v2 + Tokio + `reqwest` (rustls) + `lol_html` + `SQLite WAL`** بدون جامع قمامة (`Zero-GC`) وبحجم مثبّت لا يتجاوز **2.84 MB** على Windows و**4.17 MB** (`.deb`) على Linux.
-* **نسخة Go (`go-v1.0.1`):** مبنية بـ **Wails v2 + `GOMEMLIMIT=256MB` + Streaming Tokenizer + `SQLite WAL`** وبسرعة بناء عالية واستقرار فائق.
+* **نسخة Rust (`rust-v1.1.0`):** مبنية بـ **Tauri v2 + Tokio + `reqwest` (rustls) + `lol_html` + `SQLite WAL`** بدون جامع قمامة (`Zero-GC`) وبحجم مثبّت لا يتجاوز **2.84 MB** على Windows و**4.17 MB** (`.deb`) على Linux.
+* **نسخة Go (`go-v1.1.0`):** مبنية بـ **Wails v2 + `GOMEMLIMIT=256MB` + Streaming Tokenizer + `SQLite WAL`** وبسرعة بناء عالية واستقرار فائق.
 
 ### 📑 فهرس المحتويات (العربية)
 1. [مقارنة النسختين والمميزات التقنية](#features-ar)
@@ -80,9 +80,9 @@
 <a id="features-ar"></a>
 ## ✨ مقارنة النسختين والمميزات التقنية
 
-### مقارنة حزم الإصدار الرسمي (`v1.0.1`)
+### مقارنة حزم الإصدار الرسمي (`v1.1.0`)
 
-| المعيار | 🦀 نسخة Rust (`rust-v1.0.1`) | 🐹 نسخة Go (`go-v1.0.1`) |
+| المعيار | 🦀 نسخة Rust (`rust-v1.1.0`) | 🐹 نسخة Go (`go-v1.1.0`) |
 | :--- | :--- | :--- |
 | **إطار الواجهة الرسومية** | **Tauri v2** (WebKitGTK 4.1 / WebView2) | **Wails v2** (WebKitGTK 4.1 / WebView2) |
 | **محرك التزامن والشبكة** | `Tokio` + `reqwest` (`rustls-tls`, `gzip`/`brotli`) | Goroutines + `net/http` (`http.Transport`) |
@@ -181,16 +181,16 @@ legal-ai-crawler-suite/
 
 حمّل النسخة المناسبة لنظامك مباشرة من صفحة **[Releases](https://github.com/aLiGeNiUs/legal-ai-crawler-suite/releases)** (مرفق مع كل إصدار ملف `SHA256SUMS.txt` للتحقق من سلامة الملفات):
 
-### أولاً: نسخة Rust (`rust-v1.0.1`) — موصى بها للأخف حجماً والأقل استهلاكاً للذاكرة
+### أولاً: نسخة Rust (`rust-v1.1.0`) — موصى بها للأخف حجماً والأقل استهلاكاً للذاكرة
 
 | نظام التشغيل | الملف المطلوب تحميله | خطوات التنصيب والتشغيل |
 | :--- | :--- | :--- |
-| **Linux (Ubuntu 24.04 / Debian `.deb`)** | `Legal AI Crawler Studio — Rust Edition_1.0.1_amd64.deb` (`4.17 MB`) | ثبت الحزمة الأصلية لتظهر في قائمة تطبيقات النظام:<br>`sudo apt install "./Legal AI Crawler Studio — Rust Edition_1.0.1_amd64.deb"`<br>`WEBKIT_DISABLE_DMABUF_RENDERER=1 legal-ai-crawler-rust` |
+| **Linux (Ubuntu 24.04 / Debian `.deb`)** | `Legal AI Crawler Studio — Rust Edition_1.1.0_amd64.deb` (`4.17 MB`) | ثبت الحزمة الأصلية لتظهر في قائمة تطبيقات النظام:<br>`sudo apt install "./Legal AI Crawler Studio — Rust Edition_1.1.0_amd64.deb"`<br>`WEBKIT_DISABLE_DMABUF_RENDERER=1 legal-ai-crawler-rust` |
 | **Linux (ملف تنفيذي مستقل)** | `legal-ai-crawler-rust-linux-amd64` (`8.83 MB`) | `chmod +x legal-ai-crawler-rust-linux-amd64`<br>`WEBKIT_DISABLE_DMABUF_RENDERER=1 ./legal-ai-crawler-rust-linux-amd64` |
-| **Windows (مثبّت تلقائي)** | `Legal AI Crawler Studio — Rust Edition_1.0.1_x64-setup.exe` (`2.84 MB`) | انقر نقراً مزدوجاً للتثبيت السريع *(يتوفر WebView2 مدمجاً في Windows 10/11)*. |
+| **Windows (مثبّت تلقائي)** | `Legal AI Crawler Studio — Rust Edition_1.1.0_x64-setup.exe` (`2.84 MB`) | انقر نقراً مزدوجاً للتثبيت السريع *(يتوفر WebView2 مدمجاً في Windows 10/11)*. |
 | **Windows (محمول بدون تثبيت)** | `legal-ai-crawler-rust-windows-amd64.exe` (`7.19 MB`) | انقر نقراً مزدوجاً للتشغيل المباشر *(عند ظهور SmartScreen اختر `More info` ثم `Run anyway`)*. |
 
-### ثانياً: نسخة Go (`go-v1.0.1`)
+### ثانياً: نسخة Go (`go-v1.1.0`)
 
 | نظام التشغيل | الملف المطلوب تحميله | خطوات التشغيل |
 | :--- | :--- | :--- |
@@ -359,8 +359,8 @@ WEBKIT_DISABLE_DMABUF_RENDERER=1 ./build/bin/legal-ai-crawler-go
 **Legal AI Crawler Suite** is an open-source, multi-language (**9 languages**) desktop suite engineered for researchers, data engineers, and cybersecurity specialists who need clean, structured datasets from public web pages with **strict legal and ethical compliance**, an ultra-low memory footprint, and **100% offline local AI extraction via Ollama**.
 
 The suite ships as **two completely independent native desktop applications** sharing the exact same compliance engine, algorithms, and 9-language UI:
-* **Rust Edition (`rust-v1.0.1`):** Built with **Tauri v2 + Tokio + `reqwest` (rustls) + `lol_html` + `SQLite WAL`** — zero garbage collection (`Zero-GC`), shipping as a **2.84 MB** Windows installer and **4.17 MB** Linux `.deb` package.
-* **Go Edition (`go-v1.0.1`):** Built with **Wails v2 + `GOMEMLIMIT=256MB` + Streaming HTML Tokenizer + `SQLite WAL`** — rapid compilation and rock-solid concurrency.
+* **Rust Edition (`rust-v1.1.0`):** Built with **Tauri v2 + Tokio + `reqwest` (rustls) + `lol_html` + `SQLite WAL`** — zero garbage collection (`Zero-GC`), shipping as a **2.84 MB** Windows installer and **4.17 MB** Linux `.deb` package.
+* **Go Edition (`go-v1.1.0`):** Built with **Wails v2 + `GOMEMLIMIT=256MB` + Streaming HTML Tokenizer + `SQLite WAL`** — rapid compilation and rock-solid concurrency.
 
 ### 📑 Table of Contents (English)
 1. [Edition Comparison & Technical Capabilities](#features-en)
@@ -378,9 +378,9 @@ The suite ships as **two completely independent native desktop applications** sh
 <a id="features-en"></a>
 ## ✨ Edition Comparison & Technical Capabilities
 
-### Official Release Comparison (`v1.0.1`)
+### Official Release Comparison (`v1.1.0`)
 
-| Metric | 🦀 Rust Edition (`rust-v1.0.1`) | 🐹 Go Edition (`go-v1.0.1`) |
+| Metric | 🦀 Rust Edition (`rust-v1.1.0`) | 🐹 Go Edition (`go-v1.1.0`) |
 | :--- | :--- | :--- |
 | **Desktop Framework** | **Tauri v2** (WebKitGTK 4.1 / WebView2) | **Wails v2** (WebKitGTK 4.1 / WebView2) |
 | **Async & HTTP Engine** | `Tokio` + `reqwest` (`rustls-tls`, `gzip`/`brotli`) | Goroutines + `net/http` (`http.Transport`) |
@@ -453,16 +453,16 @@ legal-ai-crawler-suite/
 
 Download official binaries and installers directly from **[Releases](https://github.com/aLiGeNiUs/legal-ai-crawler-suite/releases)** (verify integrity via `SHA256SUMS.txt`):
 
-### 1. Rust Edition (`rust-v1.0.1`) — Recommended (Smallest & Zero-GC)
+### 1. Rust Edition (`rust-v1.1.0`) — Recommended (Smallest & Zero-GC)
 
 | Operating System | File to Download | Install & Run |
 | :--- | :--- | :--- |
-| **Linux (Ubuntu 24.04 / Debian `.deb`)** | `Legal AI Crawler Studio — Rust Edition_1.0.1_amd64.deb` (`4.17 MB`) | `sudo apt install "./Legal AI Crawler Studio — Rust Edition_1.0.1_amd64.deb"`<br>`WEBKIT_DISABLE_DMABUF_RENDERER=1 legal-ai-crawler-rust` |
+| **Linux (Ubuntu 24.04 / Debian `.deb`)** | `Legal AI Crawler Studio — Rust Edition_1.1.0_amd64.deb` (`4.17 MB`) | `sudo apt install "./Legal AI Crawler Studio — Rust Edition_1.1.0_amd64.deb"`<br>`WEBKIT_DISABLE_DMABUF_RENDERER=1 legal-ai-crawler-rust` |
 | **Linux (Standalone Binary)** | `legal-ai-crawler-rust-linux-amd64` (`8.83 MB`) | `chmod +x legal-ai-crawler-rust-linux-amd64`<br>`WEBKIT_DISABLE_DMABUF_RENDERER=1 ./legal-ai-crawler-rust-linux-amd64` |
-| **Windows (Installer)** | `Legal AI Crawler Studio — Rust Edition_1.0.1_x64-setup.exe` (`2.84 MB`) | Double-click to install *(uses built-in Windows WebView2)*. |
+| **Windows (Installer)** | `Legal AI Crawler Studio — Rust Edition_1.1.0_x64-setup.exe` (`2.84 MB`) | Double-click to install *(uses built-in Windows WebView2)*. |
 | **Windows (Portable)** | `legal-ai-crawler-rust-windows-amd64.exe` (`7.19 MB`) | Double-click to launch *(choose `More info` → `Run anyway` if SmartScreen prompts)*. |
 
-### 2. Go Edition (`go-v1.0.1`)
+### 2. Go Edition (`go-v1.1.0`)
 
 | Operating System | File to Download | How to Run |
 | :--- | :--- | :--- |
