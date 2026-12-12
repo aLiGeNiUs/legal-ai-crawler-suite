@@ -5,6 +5,8 @@ go-crawler/frontend/node_modules/
 
 # Rust & Tauri
 rust-crawler/target/
+rust-crawler/src-tauri/target/
+rust-crawler/src-tauri/gen/
 rust-crawler/frontend/dist/
 rust-crawler/frontend/node_modules/
 
