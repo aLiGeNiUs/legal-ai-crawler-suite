@@ -25,6 +25,8 @@ pub struct CrawlConfig {
     pub seed_urls: Vec<String>,
     pub user_agent: String,
     pub same_domain_only: bool,
+    #[serde(default)]
+    pub include_subdomains: bool,
     pub strict_robots: bool,
     #[serde(rename = "enableSimHash")]
     pub enable_simhash: bool,
@@ -70,6 +72,7 @@ struct CoordinatorInner {
     ai_client: Option<Arc<OllamaClient>>,
     on_stats: Option<StatsCallback>,
     allowed_hosts: HashSet<String>,
+    subdomain_roots: Vec<String>,
 
     running: AtomicBool,
     visited: AtomicU64,
@@ -135,21 +138,13 @@ impl Coordinator {
             max_backoff: Duration::from_secs(5 * 60),
         });
 
-        let expected_items = ((cfg.max_pages as u64).saturating_mul(4)).max(10_000);
+        let frontier_cap = cfg.max_pages.saturating_mul(5);
+        let expected_items = compute_bloom_capacity(cfg.max_pages, frontier_cap);
         let bloom = BloomFilter::new(expected_items, 0.001);
         let simhash = SimHashIndex::new(cfg.simhash_max_dist);
-        let frontier = Frontier::new(cfg.max_pages.saturating_mul(5));
+        let frontier = Frontier::new(frontier_cap);
 
-        let mut allowed_hosts = HashSet::new();
-        for raw in &cfg.seed_urls {
-            if let Some(norm) = normalize_seed_url(raw) {
-                if let Ok(u) = Url::parse(&norm) {
-                    if let Some(host) = u.host_str() {
-                        allowed_hosts.insert(host.to_ascii_lowercase());
-                    }
-                }
-            }
-        }
+        let (allowed_hosts, subdomain_roots) = build_host_rules(&cfg.seed_urls);
 
         let (stop_tx, _) = watch::channel(false);
 
@@ -166,6 +161,7 @@ impl Coordinator {
                 ai_client,
                 on_stats,
                 allowed_hosts,
+                subdomain_roots,
                 running: AtomicBool::new(false),
                 visited: AtomicU64::new(0),
                 saved: AtomicU64::new(0),
@@ -520,7 +516,12 @@ impl CoordinatorInner {
                 let Some(h) = u.host_str() else {
                     continue;
                 };
-                if !self.allowed_hosts.contains(&h.to_ascii_lowercase()) {
+                if !is_host_allowed(
+                    h,
+                    &self.allowed_hosts,
+                    &self.subdomain_roots,
+                    self.cfg.include_subdomains,
+                ) {
                     continue;
                 }
             }
@@ -543,6 +544,73 @@ async fn wait_for_true(rx: &mut watch::Receiver<bool>) {
             break;
         }
     }
+}
+
+pub(crate) fn compute_bloom_capacity(max_pages: usize, frontier_cap: usize) -> u64 {
+    let total = (max_pages as u64).saturating_add(frontier_cap as u64);
+    let with_headroom = total.saturating_mul(5) / 4;
+    with_headroom.max(10_000)
+}
+
+fn normalize_host(raw_host: &str) -> String {
+    raw_host.trim().trim_end_matches('.').to_ascii_lowercase()
+}
+
+fn is_ip_host(host: &str) -> bool {
+    host.parse::<std::net::IpAddr>().is_ok() || host.contains(':')
+}
+
+fn build_host_rules(seed_urls: &[String]) -> (HashSet<String>, Vec<String>) {
+    let mut allowed_hosts = HashSet::new();
+    let mut roots_set = HashSet::new();
+    for raw in seed_urls {
+        if let Some(norm) = normalize_seed_url(raw) {
+            if let Ok(u) = Url::parse(&norm) {
+                if let Some(host) = u.host_str() {
+                    let h = normalize_host(host);
+                    if h.is_empty() {
+                        continue;
+                    }
+                    allowed_hosts.insert(h.clone());
+                    if !is_ip_host(&h) && h.contains('.') {
+                        let root = match h.strip_prefix("www.") {
+                            Some(stripped) if stripped.contains('.') => stripped.to_string(),
+                            _ => h.clone(),
+                        };
+                        roots_set.insert(root);
+                    }
+                }
+            }
+        }
+    }
+    let mut subdomain_roots: Vec<String> = roots_set.into_iter().collect();
+    subdomain_roots.sort();
+    (allowed_hosts, subdomain_roots)
+}
+
+fn is_host_allowed(
+    raw_host: &str,
+    allowed_hosts: &HashSet<String>,
+    subdomain_roots: &[String],
+    include_subdomains: bool,
+) -> bool {
+    let candidate = normalize_host(raw_host);
+    if candidate.is_empty() {
+        return false;
+    }
+    if allowed_hosts.contains(&candidate) {
+        return true;
+    }
+    if !include_subdomains {
+        return false;
+    }
+    subdomain_roots.iter().any(|root| {
+        candidate == *root
+            || candidate
+                .strip_suffix(root.as_str())
+                .map(|prefix| prefix.ends_with('.'))
+                .unwrap_or(false)
+    })
 }
 
 fn normalize_seed_url(raw: &str) -> Option<String> {
@@ -649,6 +717,7 @@ mod tests {
                 seed_urls: vec![format!("http://{addr}/")],
                 user_agent: "LegalAICrawlerBot/1.0".to_string(),
                 same_domain_only: true,
+                include_subdomains: false,
                 strict_robots: true,
                 enable_simhash: true,
                 max_pages: 10,
@@ -681,5 +750,35 @@ mod tests {
 
         server_task.abort();
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_subdomain_host_matching_rules() {
+        let seeds = vec![
+            "https://www.uobasrah.edu.iq/".to_string(),
+            "http://127.0.0.1:8080/".to_string(),
+        ];
+        let (allowed, roots) = build_host_rules(&seeds);
+
+        // وضع النطاق المطابق فقط
+        assert!(is_host_allowed("www.uobasrah.edu.iq", &allowed, &roots, false));
+        assert!(!is_host_allowed("library.uobasrah.edu.iq", &allowed, &roots, false));
+        assert!(!is_host_allowed("uobasrah.edu.iq", &allowed, &roots, false));
+
+        // وضع تضمين النطاقات الفرعية (*.domain)
+        assert!(is_host_allowed("uobasrah.edu.iq", &allowed, &roots, true));
+        assert!(is_host_allowed("library.uobasrah.edu.iq", &allowed, &roots, true));
+        assert!(is_host_allowed("en.sustainability.uobasrah.edu.iq", &allowed, &roots, true));
+        assert!(!is_host_allowed("myuobasrah.edu.iq", &allowed, &roots, true));
+        assert!(!is_host_allowed("uobasrah.edu.iq.evil.com", &allowed, &roots, true));
+        assert!(is_host_allowed("127.0.0.1", &allowed, &roots, true));
+        assert!(!is_host_allowed("evil.127.0.0.1", &allowed, &roots, true));
+    }
+
+    #[test]
+    fn test_dynamic_bloom_capacity_scaling() {
+        assert_eq!(compute_bloom_capacity(100, 500), 10_000);
+        assert_eq!(compute_bloom_capacity(3_000, 15_000), 22_500);
+        assert_eq!(compute_bloom_capacity(10_000, 50_000), 75_000);
     }
 }

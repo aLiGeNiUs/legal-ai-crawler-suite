@@ -17,6 +17,7 @@
   "lbl_max_depth": "Profondeur maximale (BFS)",
   "lbl_concurrency": "Travailleurs simultanés",
   "lbl_same_domain": "Limiter aux domaines de départ uniquement",
+  "lbl_include_subdomains": "Inclure les sous-domaines (*.domain)",
   "btn_start": "Démarrer l'exploration",
   "btn_stop": "Arrêt sécurisé",
   "btn_save_cfg": "Enregistrer",

@@ -202,6 +202,7 @@ async fn start_crawl(
             seed_urls: seeds,
             user_agent: cfg.user_agent.clone(),
             same_domain_only: cfg.same_domain_only,
+            include_subdomains: cfg.include_subdomains,
             strict_robots: cfg.strict_robots,
             enable_simhash: cfg.enable_simhash,
             max_pages: cfg.max_pages,

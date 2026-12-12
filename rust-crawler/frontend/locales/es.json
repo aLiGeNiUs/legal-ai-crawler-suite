@@ -17,6 +17,7 @@
   "lbl_max_depth": "Profundidad máxima (BFS)",
   "lbl_concurrency": "Trabajadores concurrentes",
   "lbl_same_domain": "Restringir solo a los dominios iniciales",
+  "lbl_include_subdomains": "Incluir subdominios (*.domain)",
   "btn_start": "Iniciar rastreo legal",
   "btn_stop": "Detención segura",
   "btn_save_cfg": "Guardar ajustes",

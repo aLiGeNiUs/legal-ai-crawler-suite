@@ -18,6 +18,8 @@ pub struct AppConfig {
     pub language: String,
     pub user_agent: String,
     pub same_domain_only: bool,
+    #[serde(default)]
+    pub include_subdomains: bool,
     pub strict_robots: bool,
     #[serde(rename = "enableSimHash")]
     pub enable_simhash: bool,
@@ -44,6 +46,7 @@ impl Default for AppConfig {
             language: "ar".to_string(),
             user_agent: "LegalAICrawlerBot/1.0 (+https://github.com/aLiGeNiUs/legal-ai-crawler-suite)".to_string(),
             same_domain_only: true,
+            include_subdomains: false,
             strict_robots: true,
             enable_simhash: true,
             redact_pii: true,

@@ -17,6 +17,7 @@
   "lbl_max_depth": "أقصى عمق للزحف (BFS)",
   "lbl_concurrency": "عدد العمال المتزامنين",
   "lbl_same_domain": "الاقتصار على النطاقات الجذرية فقط",
+  "lbl_include_subdomains": "تضمين النطاقات الفرعية (*.domain)",
   "btn_start": "بدء الزحف القانوني",
   "btn_stop": "إيقاف آمن",
   "btn_save_cfg": "حفظ الإعدادات",

@@ -4,6 +4,7 @@ export namespace config {
 	    language: string;
 	    userAgent: string;
 	    sameDomainOnly: boolean;
+	    includeSubdomains: boolean;
 	    strictRobots: boolean;
 	    enableSimHash: boolean;
 	    redactPii: boolean;
@@ -29,6 +30,7 @@ export namespace config {
 	        this.language = source["language"];
 	        this.userAgent = source["userAgent"];
 	        this.sameDomainOnly = source["sameDomainOnly"];
+	        this.includeSubdomains = source["includeSubdomains"];
 	        this.strictRobots = source["strictRobots"];
 	        this.enableSimHash = source["enableSimHash"];
 	        this.redactPii = source["redactPii"];

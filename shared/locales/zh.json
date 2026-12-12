@@ -17,6 +17,7 @@
   "lbl_max_depth": "最大抓取深度 (BFS)",
   "lbl_concurrency": "并发工作协程数",
   "lbl_same_domain": "仅限起始域名内抓取",
+  "lbl_include_subdomains": "包含子域名 (*.domain)",
   "btn_start": "开始合规抓取",
   "btn_stop": "安全停止",
   "btn_save_cfg": "保存设置",

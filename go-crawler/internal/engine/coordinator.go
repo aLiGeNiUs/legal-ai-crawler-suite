@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net"
 	"net/url"
 	"strings"
 	"sync"
@@ -21,7 +22,8 @@ import (
 type CrawlConfig struct {
 	SeedURLs       []string `json:"seedUrls"`
 	UserAgent      string   `json:"userAgent"`
-	SameDomainOnly bool     `json:"sameDomainOnly"`
+	SameDomainOnly    bool     `json:"sameDomainOnly"`
+	IncludeSubdomains bool     `json:"includeSubdomains"`
 	StrictRobots   bool     `json:"strictRobots"`
 	EnableSimHash  bool     `json:"enableSimHash"`
 	MaxPages       int      `json:"maxPages"`
@@ -67,7 +69,8 @@ type Coordinator struct {
 	aiHook   AIProcessorHook
 	onStats  func(CrawlStats)
 
-	allowedHosts map[string]bool
+	allowedHosts   map[string]bool
+	subdomainRoots []string
 
 	running          atomic.Bool
 	visited          atomic.Int64
@@ -126,30 +129,23 @@ func NewCoordinator(cfg CrawlConfig, store *storage.SQLiteStore, aiHook AIProces
 		MaxBackoff:   5 * time.Minute,
 	})
 
-	expectedItems := uint64(cfg.MaxPages * 4)
-	if expectedItems < 10_000 {
-		expectedItems = 10_000
-	}
-
-	allowed := make(map[string]bool)
-	for _, raw := range cfg.SeedURLs {
-		if u, err := url.Parse(strings.TrimSpace(raw)); err == nil && u.Host != "" {
-			allowed[strings.ToLower(u.Host)] = true
-		}
-	}
+	frontierCap := cfg.MaxPages * 5
+	expectedItems := computeBloomCapacity(cfg.MaxPages, frontierCap)
+	allowed, subdomainRoots := buildHostRules(cfg.SeedURLs)
 
 	return &Coordinator{
-		cfg:          cfg,
-		store:        store,
-		robots:       robots,
-		limiter:      limiter,
-		bloom:        dedup.NewBloomFilter(expectedItems, 0.001),
-		simhash:      dedup.NewSimHashIndex(cfg.SimHashMaxDist),
-		frontier:     NewFrontier(cfg.MaxPages * 5),
-		fetcher:      fetcher,
-		aiHook:       aiHook,
-		onStats:      onStats,
-		allowedHosts: allowed,
+		cfg:            cfg,
+		store:          store,
+		robots:         robots,
+		limiter:        limiter,
+		bloom:          dedup.NewBloomFilter(expectedItems, 0.001),
+		simhash:        dedup.NewSimHashIndex(cfg.SimHashMaxDist),
+		frontier:       NewFrontier(frontierCap),
+		fetcher:        fetcher,
+		aiHook:         aiHook,
+		onStats:        onStats,
+		allowedHosts:   allowed,
+		subdomainRoots: subdomainRoots,
 	}, nil
 }
 
@@ -430,7 +426,7 @@ func (c *Coordinator) enqueueLinks(links []string, nextDepth int) {
 	for _, link := range links {
 		if c.cfg.SameDomainOnly {
 			u, err := url.Parse(link)
-			if err != nil || !c.allowedHosts[strings.ToLower(u.Host)] {
+			if err != nil || !isHostAllowed(u.Hostname(), c.allowedHosts, c.subdomainRoots, c.cfg.IncludeSubdomains) {
 				continue
 			}
 		}
@@ -456,6 +452,80 @@ func (c *Coordinator) emitStats() {
 	if c.onStats != nil {
 		c.onStats(c.Stats())
 	}
+}
+
+func computeBloomCapacity(maxPages, frontierCap int) uint64 {
+	if maxPages < 0 {
+		maxPages = 0
+	}
+	if frontierCap < 0 {
+		frontierCap = 0
+	}
+	total := uint64(maxPages) + uint64(frontierCap)
+	withHeadroom := (total * 5) / 4
+	if withHeadroom < 10_000 {
+		return 10_000
+	}
+	return withHeadroom
+}
+
+func normalizeHost(rawHost string) string {
+	return strings.TrimSuffix(strings.ToLower(strings.TrimSpace(rawHost)), ".")
+}
+
+func isIPHost(host string) bool {
+	return net.ParseIP(host) != nil || strings.Contains(host, ":")
+}
+
+func buildHostRules(seedURLs []string) (map[string]bool, []string) {
+	allowed := make(map[string]bool)
+	rootsSet := make(map[string]struct{})
+	for _, raw := range seedURLs {
+		norm, ok := normalizeSeedURL(raw)
+		if !ok {
+			continue
+		}
+		u, err := url.Parse(norm)
+		if err != nil {
+			continue
+		}
+		h := normalizeHost(u.Hostname())
+		if h == "" {
+			continue
+		}
+		allowed[h] = true
+		if !isIPHost(h) && strings.Contains(h, ".") {
+			root := h
+			if stripped, found := strings.CutPrefix(h, "www."); found && strings.Contains(stripped, ".") {
+				root = stripped
+			}
+			rootsSet[root] = struct{}{}
+		}
+	}
+	roots := make([]string, 0, len(rootsSet))
+	for r := range rootsSet {
+		roots = append(roots, r)
+	}
+	return allowed, roots
+}
+
+func isHostAllowed(rawHost string, allowed map[string]bool, roots []string, includeSubdomains bool) bool {
+	candidate := normalizeHost(rawHost)
+	if candidate == "" {
+		return false
+	}
+	if allowed[candidate] {
+		return true
+	}
+	if !includeSubdomains {
+		return false
+	}
+	for _, root := range roots {
+		if candidate == root || strings.HasSuffix(candidate, "."+root) {
+			return true
+		}
+	}
+	return false
 }
 
 func normalizeSeedURL(raw string) (string, bool) {

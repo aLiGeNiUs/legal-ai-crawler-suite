@@ -12,7 +12,8 @@ import (
 type AppConfig struct {
 	Language       string `json:"language"`
 	UserAgent      string `json:"userAgent"`
-	SameDomainOnly bool   `json:"sameDomainOnly"`
+	SameDomainOnly    bool   `json:"sameDomainOnly"`
+	IncludeSubdomains bool   `json:"includeSubdomains"`
 	StrictRobots   bool   `json:"strictRobots"`
 	EnableSimHash  bool   `json:"enableSimHash"`
 	RedactPII      bool   `json:"redactPii"`
@@ -37,7 +38,8 @@ func Default() AppConfig {
 	return AppConfig{
 		Language:       "ar",
 		UserAgent:      "LegalAICrawlerBot/1.0 (+https://github.com/aLiGeNiUs/legal-ai-crawler-suite)",
-		SameDomainOnly: true,
+		SameDomainOnly:    true,
+		IncludeSubdomains: false,
 		StrictRobots:   true,
 		EnableSimHash:  true,
 		RedactPII:      true,

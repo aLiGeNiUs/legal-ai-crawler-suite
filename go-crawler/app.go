@@ -180,7 +180,8 @@ func (a *App) StartCrawl(seedText string, cfg config.AppConfig) error {
 	crawlCfg := engine.CrawlConfig{
 		SeedURLs:       seeds,
 		UserAgent:      cfg.UserAgent,
-		SameDomainOnly: cfg.SameDomainOnly,
+		SameDomainOnly:    cfg.SameDomainOnly,
+		IncludeSubdomains: cfg.IncludeSubdomains,
 		StrictRobots:   cfg.StrictRobots,
 		EnableSimHash:  cfg.EnableSimHash,
 		MaxPages:       cfg.MaxPages,

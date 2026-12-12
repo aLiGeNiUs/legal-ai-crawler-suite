@@ -17,6 +17,7 @@
   "lbl_max_depth": "Max Crawl Depth (BFS)",
   "lbl_concurrency": "Concurrent Workers",
   "lbl_same_domain": "Restrict to seed domain(s) only",
+  "lbl_include_subdomains": "Include subdomains (*.domain)",
   "btn_start": "Start Legal Crawl",
   "btn_stop": "Safe Stop",
   "btn_save_cfg": "Save Settings",

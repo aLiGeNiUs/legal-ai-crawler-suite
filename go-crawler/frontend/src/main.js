@@ -81,6 +81,8 @@ function populateConfigUI(cfg) {
   $("cfg-max-depth").value = cfg.maxDepth ?? 2;
   $("cfg-concurrency").value = cfg.concurrency ?? 6;
   $("cfg-same-domain").checked = Boolean(cfg.sameDomainOnly);
+  $("cfg-include-subdomains").checked = Boolean(cfg.includeSubdomains);
+  syncSubdomainToggle();
 
   $("cfg-user-agent").value = cfg.userAgent || "";
   $("cfg-delay-ms").value = cfg.delayMs ?? 1000;
@@ -103,6 +105,7 @@ function collectConfigFromUI() {
     language: $("lang-select").value || "ar",
     userAgent: $("cfg-user-agent").value.trim(),
     sameDomainOnly: $("cfg-same-domain").checked,
+    includeSubdomains: $("cfg-include-subdomains").checked,
     strictRobots: $("cfg-strict-robots").checked,
     enableSimHash: $("cfg-enable-simhash").checked,
     redactPii: $("cfg-redact-pii").checked,
@@ -326,3 +329,16 @@ async function bootApp() {
 }
 
 document.addEventListener("DOMContentLoaded", bootApp);
+function syncSubdomainToggle() {
+  const sameEl = $("cfg-same-domain");
+  const subEl = $("cfg-include-subdomains");
+  const wrapEl = $("wrap-include-subdomains");
+  if (!sameEl || !subEl) return;
+  if (!sameEl.dataset.subBound) {
+    sameEl.dataset.subBound = "1";
+    sameEl.addEventListener("change", syncSubdomainToggle);
+  }
+  const enabled = sameEl.checked;
+  subEl.disabled = !enabled;
+  if (wrapEl) wrapEl.classList.toggle("is-disabled", !enabled);
+}

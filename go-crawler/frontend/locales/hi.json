@@ -17,6 +17,7 @@
   "lbl_max_depth": "अधिकतम गहराई (BFS)",
   "lbl_concurrency": "समानांतर वर्कर्स",
   "lbl_same_domain": "केवल प्रारंभिक डोमेन तक सीमित रखें",
+  "lbl_include_subdomains": "सबडोमेन शामिल करें (*.domain)",
   "btn_start": "कानूनी क्रॉल शुरू करें",
   "btn_stop": "सुरक्षित विराम",
   "btn_save_cfg": "सेटिंग्स सहेजें",

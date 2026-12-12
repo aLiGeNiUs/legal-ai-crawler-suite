@@ -17,6 +17,7 @@
   "lbl_max_depth": "Profondità massima (BFS)",
   "lbl_concurrency": "Worker concorrenti",
   "lbl_same_domain": "Limita solo ai domini iniziali",
+  "lbl_include_subdomains": "Includi sottodomini (*.domain)",
   "btn_start": "Avvia crawling legale",
   "btn_stop": "Arresto sicuro",
   "btn_save_cfg": "Salva impostazioni",

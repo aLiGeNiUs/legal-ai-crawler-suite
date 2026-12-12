@@ -17,6 +17,7 @@
   "lbl_max_depth": "Макс. глубина (BFS)",
   "lbl_concurrency": "Параллельные потоки",
   "lbl_same_domain": "Ограничиться исходными доменами",
+  "lbl_include_subdomains": "Включать поддомены (*.domain)",
   "btn_start": "Начать сканирование",
   "btn_stop": "Безопасная остановка",
   "btn_save_cfg": "Сохранить настройки",
