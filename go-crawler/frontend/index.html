@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legal AI Crawler Studio — Go Edition</title>
+  <link rel="stylesheet" href="/src/styles/theme.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand-box">
+      <span class="brand-badge">GO</span>
+      <h1>Legal AI Crawler Studio</h1>
+    </div>
+    <div class="status-pill" id="bridge-status">جاري الاتصال بمحرك Go...</div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel">
+      <h2>حالة المحرك والبيئة</h2>
+      <p class="subtitle">تأكيد عمل الواجهة الرسومية (Wails v2 + WebKitGTK 4.1) واتصالها بمحرك Go.</p>
+      <div class="metrics-grid" id="runtime-metrics">
+        <div class="metric-card">
+          <span class="metric-label">الإصدار</span>
+          <strong class="metric-value" id="m-edition">—</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">نسخة Go</span>
+          <strong class="metric-value" id="m-goversion">—</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">النظام والمعمارية</span>
+          <strong class="metric-value" id="m-platform">—</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">سقف الذاكرة (GOMEMLIMIT)</span>
+          <strong class="metric-value" id="m-mem">—</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dev-signature-bar" dir="ltr">
+    <div class="sig-track">
+      <span class="sig-role" dir="rtl">المهندس علي عاصف</span>
+      <span class="sig-sep">•</span>
+      <span class="sig-copy">
+        © 2026 <strong class="sig-brand">The hackers</strong> Ali Al-Kazaly
+        (<bdi dir="rtl" class="sig-ar-name">علي عاصف</bdi>) –
+        <span class="sig-handle">aLi GeNiUs</span>
+      </span>
+      <span class="sig-sep">•</span>
+      <a
+        href="#"
+        id="dev-youtube-link"
+        class="sig-link"
+        title="Open YouTube Channel"
+      >
+        🔗 https://www.youtube.com/@aLiGeNiUs.TheHackers
+      </a>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

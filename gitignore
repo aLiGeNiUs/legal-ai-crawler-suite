@@ -1,0 +1,16 @@
+# Go & Wails
+go-crawler/build/bin/
+go-crawler/frontend/dist/
+go-crawler/frontend/node_modules/
+
+# Rust & Tauri
+rust-crawler/target/
+rust-crawler/frontend/dist/
+rust-crawler/frontend/node_modules/
+
+# Databases & Runtime Logs
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env

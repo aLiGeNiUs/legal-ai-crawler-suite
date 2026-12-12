@@ -1,0 +1,16 @@
+{
+  "app_title": "الزاحف القانوني الذكي — إصدار Go",
+  "tab_crawler": "محرك الزحف",
+  "tab_compliance": "قواعد الامتثال",
+  "tab_ai": "الذكاء الاصطناعي (Ollama)",
+  "tab_results": "النتائج والتصدير",
+  "btn_start": "بدء الزحف القانوني",
+  "btn_stop": "إيقاف آمن",
+  "lbl_target_url": "الرابط الجذري (Seed URL)",
+  "lbl_user_agent": "هوية الزاحف (User-Agent)",
+  "lbl_crawl_delay": "التأخير لكل نطاق (ثانية)",
+  "lbl_concurrency": "عدد العمال المتزامنين",
+  "lbl_robots_strict": "احترام robots.txt بصرامة",
+  "lbl_dedup_simhash": "تفعيل Bloom Filter وSimHash",
+  "status_ready": "جاهز للعمل"
+}

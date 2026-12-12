@@ -1,0 +1,188 @@
+:root {
+  --bg-main: #090e1a;
+  --bg-panel: #111827;
+  --bg-card: #162033;
+  --border-subtle: rgba(56, 189, 248, 0.22);
+  --accent-cyan: #38bdf8;
+  --accent-emerald: #34d399;
+  --accent-gold: #fbbf24;
+  --text-primary: #e2e8f0;
+  --text-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: "Segoe UI", "Noto Sans Arabic", "Noto Sans", sans-serif;
+  min-height: 100vh;
+  padding-bottom: 48px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: rgba(17, 24, 39, 0.9);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-badge {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #031525;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.top-bar h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.status-pill {
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: var(--accent-emerald);
+}
+
+.workspace {
+  max-width: 1120px;
+  margin: 28px auto;
+  padding: 0 24px;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.panel h2 {
+  font-size: 17px;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metric-label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.metric-value {
+  font-size: 15px;
+  color: var(--text-primary);
+  direction: ltr;
+  text-align: start;
+}
+
+.dev-signature-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  background: linear-gradient(90deg, #070b14 0%, #0f172a 50%, #070b14 100%);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  font-family: "Segoe UI", "Noto Sans Arabic", "Noto Sans", sans-serif;
+  font-size: 12.5px;
+  z-index: 1000;
+  user-select: none;
+}
+
+.sig-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.sig-role {
+  color: var(--accent-gold);
+  font-weight: 700;
+  unicode-bidi: isolate;
+}
+
+.sig-copy {
+  color: var(--text-primary);
+  letter-spacing: 0.2px;
+}
+
+.sig-brand {
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
+.sig-ar-name {
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
+.sig-handle {
+  color: var(--accent-emerald);
+  font-weight: 700;
+}
+
+.sig-sep {
+  color: #475569;
+}
+
+.sig-link {
+  color: #7dd3fc;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.sig-link:hover {
+  color: #38bdf8;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+  text-decoration: underline;
+}
