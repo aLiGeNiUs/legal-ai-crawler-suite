@@ -1,0 +1,113 @@
+name: Build & Release Go Crawler
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "go-crawler/**"
+      - "shared/locales/**"
+      - ".github/workflows/release-go.yml"
+    tags:
+      - "go-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-go:
+    name: Go Unit & Race Tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: go-crawler
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go-crawler/go.mod
+          cache-dependency-path: go-crawler/go.sum
+
+      - name: Run race detector tests
+        run: go test -v -race ./internal/...
+
+  build-go:
+    name: Build (${{ matrix.os }})
+    needs: test-go
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux-amd64
+            tags: "-tags webkit2_41"
+            artifact_name: legal-ai-crawler-go-linux-amd64
+            bin_path: go-crawler/build/bin/legal-ai-crawler-go
+          - os: windows-latest
+            platform: windows-amd64
+            tags: ""
+            artifact_name: legal-ai-crawler-go-windows-amd64.exe
+            bin_path: go-crawler/build/bin/legal-ai-crawler-go.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync shared locales into Go frontend
+        shell: bash
+        run: |
+          mkdir -p go-crawler/frontend/locales
+          cp shared/locales/*.json go-crawler/frontend/locales/
+
+      - name: Install Linux WebKitGTK 4.1 dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go-crawler/go.mod
+          cache-dependency-path: go-crawler/go.sum
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@latest
+
+      - name: Build production binary
+        shell: bash
+        working-directory: go-crawler
+        run: |
+          wails build ${{ matrix.tags }}
+          cp "${{ matrix.bin_path }}" "../${{ matrix.artifact_name }}" || cp "build/bin/legal-ai-crawler-go"* "../${{ matrix.artifact_name }}"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_name }}
+
+  release-go:
+    name: Publish GitHub Release
+    needs: build-go
+    if: startsWith(github.ref, 'refs/tags/go-v')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA256 checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*

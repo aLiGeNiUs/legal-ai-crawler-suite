@@ -8,9 +8,11 @@ rust-crawler/target/
 rust-crawler/frontend/dist/
 rust-crawler/frontend/node_modules/
 
-# Databases & Runtime Logs
+# Databases, Runtime Configs & Logs
 *.db
 *.db-wal
 *.db-shm
 *.log
 .env
+data/
+exports/

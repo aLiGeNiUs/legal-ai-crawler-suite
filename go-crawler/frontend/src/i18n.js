@@ -1,4 +1,3 @@
-// go-crawler/frontend/src/i18n.js
 export const SUPPORTED_LANGUAGES = [
   { code: "ar", name: "العربية", dir: "rtl" },
   { code: "en", name: "English", dir: "ltr" },
@@ -11,16 +10,60 @@ export const SUPPORTED_LANGUAGES = [
   { code: "hi", name: "हिन्दी", dir: "ltr" }
 ];
 
-export async function applyLanguage(langCode, loadLocaleFn) {
-  const meta = SUPPORTED_LANGUAGES.find(l => l.code === langCode) || SUPPORTED_LANGUAGES[0];
-  const dict = await loadLocaleFn(meta.code);
+const localeCache = new Map();
+let activeDict = {};
+let activeLang = "ar";
+
+export function t(key, fallback = "") {
+  return activeDict[key] || fallback || key;
+}
+
+export function getCurrentLanguage() {
+  return activeLang;
+}
+
+export async function loadLocale(langCode) {
+  if (localeCache.has(langCode)) {
+    return localeCache.get(langCode);
+  }
+  const resp = await fetch(`/locales/${langCode}.json`);
+  if (!resp.ok) {
+    throw new Error(`Failed to load locale ${langCode}: HTTP ${resp.status}`);
+  }
+  const dict = await resp.json();
+  localeCache.set(langCode, dict);
+  return dict;
+}
+
+export async function applyLanguage(langCode) {
+  const meta = SUPPORTED_LANGUAGES.find((l) => l.code === langCode) || SUPPORTED_LANGUAGES[0];
+  let dict;
+  try {
+    dict = await loadLocale(meta.code);
+  } catch {
+    dict = await loadLocale("en");
+  }
+
+  activeDict = dict;
+  activeLang = meta.code;
 
   document.documentElement.lang = meta.code;
   document.documentElement.dir = meta.dir;
 
-  document.querySelectorAll("[data-i18n]").forEach(el => {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
-    if (dict[key]) el.textContent = dict[key];
+    if (dict[key]) {
+      el.textContent = dict[key];
+    }
   });
-  localStorage.setItem("crawler_lang", meta.code);
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (dict[key]) {
+      el.setAttribute("placeholder", dict[key]);
+    }
+  });
+
+  localStorage.setItem("legal_crawler_lang", meta.code);
+  return meta.code;
 }

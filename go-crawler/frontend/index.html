@@ -10,31 +10,263 @@
   <header class="top-bar">
     <div class="brand-box">
       <span class="brand-badge">GO</span>
-      <h1>Legal AI Crawler Studio</h1>
+      <div>
+        <h1 data-i18n="app_title">الزاحف القانوني الذكي</h1>
+        <p class="brand-sub" data-i18n="app_subtitle">زحف شبكي قانوني فائق السرعة مع ذكاء اصطناعي محلي</p>
+      </div>
     </div>
-    <div class="status-pill" id="bridge-status">جاري الاتصال بمحرك Go...</div>
+
+    <div class="header-controls">
+      <div class="runtime-chip" id="runtime-chip">Go • 256 MB Limit</div>
+      <div class="lang-box">
+        <label for="lang-select" data-i18n="lbl_language">اللغة</label>
+        <select id="lang-select"></select>
+      </div>
+      <div class="status-pill status-idle" id="crawl-status-pill" data-i18n="status_ready">جاهز للعمل</div>
+    </div>
   </header>
 
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="crawler" data-i18n="tab_crawler">محرك الزحف</button>
+    <button class="tab-btn" data-tab="compliance" data-i18n="tab_compliance">قواعد الامتثال</button>
+    <button class="tab-btn" data-tab="ai" data-i18n="tab_ai">الذكاء الاصطناعي (Ollama)</button>
+    <button class="tab-btn" data-tab="results" data-i18n="tab_results">النتائج والتصدير</button>
+  </nav>
+
+  <div id="toast-banner" class="toast-banner hidden"></div>
+
   <main class="workspace">
-    <section class="panel">
-      <h2>حالة المحرك والبيئة</h2>
-      <p class="subtitle">تأكيد عمل الواجهة الرسومية (Wails v2 + WebKitGTK 4.1) واتصالها بمحرك Go.</p>
-      <div class="metrics-grid" id="runtime-metrics">
-        <div class="metric-card">
-          <span class="metric-label">الإصدار</span>
-          <strong class="metric-value" id="m-edition">—</strong>
+    <!-- TAB 1: CRAWLER ENGINE -->
+    <section class="tab-panel active" id="panel-crawler">
+      <div class="grid-two">
+        <div class="panel">
+          <h2 data-i18n="sec_target">الهدف ونطاق الزحف</h2>
+
+          <div class="field">
+            <label for="seed-urls" data-i18n="lbl_seed_urls">الروابط الجذرية (رابط واحد في كل سطر)</label>
+            <textarea
+              id="seed-urls"
+              rows="5"
+              dir="ltr"
+              data-i18n-placeholder="ph_seed_urls"
+              placeholder="https://example.com"
+            ></textarea>
+          </div>
+
+          <div class="form-row-3">
+            <div class="field">
+              <label for="cfg-max-pages" data-i18n="lbl_max_pages">الحد الأقصى للصفحات</label>
+              <input type="number" id="cfg-max-pages" min="1" max="200000" value="100" dir="ltr" />
+            </div>
+            <div class="field">
+              <label for="cfg-max-depth" data-i18n="lbl_max_depth">أقصى عمق للزحف (BFS)</label>
+              <input type="number" id="cfg-max-depth" min="0" max="10" value="2" dir="ltr" />
+            </div>
+            <div class="field">
+              <label for="cfg-concurrency" data-i18n="lbl_concurrency">عدد العمال المتزامنين</label>
+              <input type="number" id="cfg-concurrency" min="1" max="128" value="6" dir="ltr" />
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="cfg-same-domain" checked />
+            <span data-i18n="lbl_same_domain">الاقتصار على النطاقات الجذرية فقط</span>
+          </label>
+
+          <div class="action-row">
+            <button id="btn-start" class="btn btn-primary" data-i18n="btn_start">بدء الزحف القانوني</button>
+            <button id="btn-stop" class="btn btn-danger" disabled data-i18n="btn_stop">إيقاف آمن</button>
+            <button id="btn-save-cfg" class="btn btn-secondary" data-i18n="btn_save_cfg">حفظ الإعدادات</button>
+          </div>
         </div>
-        <div class="metric-card">
-          <span class="metric-label">نسخة Go</span>
-          <strong class="metric-value" id="m-goversion">—</strong>
+
+        <div class="panel">
+          <h2 data-i18n="sec_live_metrics">المؤشرات الحية للمحرك</h2>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label" data-i18n="metric_queued">في الطابور</span>
+              <strong class="metric-value" id="m-queued">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" data-i18n="metric_visited">تمت زيارتها</span>
+              <strong class="metric-value" id="m-visited">0</strong>
+            </div>
+            <div class="metric-card accent-ok">
+              <span class="metric-label" data-i18n="metric_saved">محفوظة</span>
+              <strong class="metric-value" id="m-saved">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" data-i18n="metric_not_modified">304 دون تغيير</span>
+              <strong class="metric-value" id="m-notmod">0</strong>
+            </div>
+            <div class="metric-card accent-warn">
+              <span class="metric-label" data-i18n="metric_blocked_robots">محظورة بـ robots.txt</span>
+              <strong class="metric-value" id="m-blocked">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" data-i18n="metric_dup_url">روابط مكررة (Bloom)</span>
+              <strong class="metric-value" id="m-dupurl">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" data-i18n="metric_dup_content">محتوى مكرر (SimHash)</span>
+              <strong class="metric-value" id="m-dupcontent">0</strong>
+            </div>
+            <div class="metric-card accent-warn">
+              <span class="metric-label" data-i18n="metric_backoffs">تراجع 429/503</span>
+              <strong class="metric-value" id="m-backoffs">0</strong>
+            </div>
+            <div class="metric-card accent-err">
+              <span class="metric-label" data-i18n="metric_errors">أخطاء</span>
+              <strong class="metric-value" id="m-errors">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" data-i18n="metric_rps">السرعة (طلب/ث)</span>
+              <strong class="metric-value" id="m-rps">0.00</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" data-i18n="metric_bloom_ram">ذاكرة Bloom (KB)</span>
+              <strong class="metric-value" id="m-bloomram">0.00</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label" data-i18n="metric_elapsed">الزمن المنقضي (ث)</span>
+              <strong class="metric-value" id="m-elapsed">0.0</strong>
+            </div>
+          </div>
+
+          <div class="event-box">
+            <span class="event-title" data-i18n="lbl_last_event">آخر حدث للمحرك</span>
+            <code id="m-last-event" dir="ltr">—</code>
+          </div>
         </div>
-        <div class="metric-card">
-          <span class="metric-label">النظام والمعمارية</span>
-          <strong class="metric-value" id="m-platform">—</strong>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEGAL COMPLIANCE -->
+    <section class="tab-panel" id="panel-compliance">
+      <div class="panel">
+        <h2 data-i18n="sec_compliance">قواعد الامتثال القانوني ومعيار RFC 9309</h2>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="cfg-user-agent" data-i18n="lbl_user_agent">هوية الزاحف (User-Agent)</label>
+            <input type="text" id="cfg-user-agent" dir="ltr" />
+          </div>
+          <div class="field">
+            <label for="cfg-delay-ms" data-i18n="lbl_delay_ms">الحد الأدنى للتأخير لكل نطاق (مللي ثانية)</label>
+            <input type="number" id="cfg-delay-ms" min="200" max="60000" step="100" value="1000" dir="ltr" />
+          </div>
         </div>
-        <div class="metric-card">
-          <span class="metric-label">سقف الذاكرة (GOMEMLIMIT)</span>
-          <strong class="metric-value" id="m-mem">—</strong>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="cfg-simhash-dist" data-i18n="lbl_simhash_dist">أقصى مسافة هامينغ لـ SimHash</label>
+            <input type="number" id="cfg-simhash-dist" min="0" max="16" value="3" dir="ltr" />
+          </div>
+          <div class="field">
+            <label for="cfg-db-path" data-i18n="lbl_db_path">مسار قاعدة بيانات SQLite WAL</label>
+            <input type="text" id="cfg-db-path" dir="ltr" />
+          </div>
+        </div>
+
+        <div class="toggles-stack">
+          <label class="toggle-row">
+            <input type="checkbox" id="cfg-strict-robots" checked />
+            <span data-i18n="lbl_strict_robots">احترام robots.txt بصرامة (Fail-Closed)</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="cfg-enable-simhash" checked />
+            <span data-i18n="lbl_enable_simhash">تفعيل كشف التكرار الدلالي (SimHash)</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="cfg-redact-pii" checked />
+            <span data-i18n="lbl_redact_pii">تنقية البيانات الشخصية تلقائياً (بريد، هاتف، بطاقة، IP)</span>
+          </label>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-save-cfg-2" class="btn btn-primary" data-i18n="btn_save_cfg">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LOCAL AI (OLLAMA) -->
+    <section class="tab-panel" id="panel-ai">
+      <div class="panel">
+        <h2 data-i18n="sec_ai">الاستخراج المهيكل عبر الذكاء الاصطناعي المحلي (Ollama)</h2>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="cfg-enable-ai" />
+          <span data-i18n="lbl_enable_ai">تفعيل الاستخراج المهيكل عبر Ollama</span>
+        </label>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="cfg-ollama-endpoint" data-i18n="lbl_ollama_endpoint">عنوان خادم Ollama المحلي</label>
+            <input type="text" id="cfg-ollama-endpoint" value="http://127.0.0.1:11434" dir="ltr" />
+          </div>
+          <div class="field">
+            <label for="cfg-ollama-model" data-i18n="lbl_ollama_model">اسم النموذج المحلي</label>
+            <div class="inline-control">
+              <input type="text" id="cfg-ollama-model" list="ollama-models-list" value="qwen2.5:3b" dir="ltr" />
+              <datalist id="ollama-models-list"></datalist>
+              <button id="btn-refresh-models" class="btn btn-secondary" data-i18n="btn_refresh_models">فحص النماذج المحلية</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cfg-ai-goal" data-i18n="lbl_ai_goal">هدف الاستخراج (Prompt)</label>
+          <textarea id="cfg-ai-goal" rows="3"></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="cfg-ai-max-chars" data-i18n="lbl_ai_max_chars">الحد الأقصى لطول النص النظيف المرسل للنموذج</label>
+            <input type="number" id="cfg-ai-max-chars" min="500" max="24000" value="4500" dir="ltr" />
+          </div>
+          <div class="field">
+            <label for="cfg-ai-timeout" data-i18n="lbl_ai_timeout">مهلة طلب النموذج (ثانية)</label>
+            <input type="number" id="cfg-ai-timeout" min="5" max="300" value="45" dir="ltr" />
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-save-cfg-3" class="btn btn-primary" data-i18n="btn_save_cfg">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RESULTS & EXPORT -->
+    <section class="tab-panel" id="panel-results">
+      <div class="panel">
+        <div class="panel-header-row">
+          <h2 data-i18n="sec_results">الصفحات المحفوظة في قاعدة SQLite WAL</h2>
+          <div class="action-row compact">
+            <button id="btn-refresh-results" class="btn btn-secondary" data-i18n="btn_refresh_results">تحديث الجدول</button>
+            <button id="btn-export-json" class="btn btn-primary" data-i18n="btn_export_json">تصدير JSON</button>
+            <button id="btn-export-csv" class="btn btn-emerald" data-i18n="btn_export_csv">تصدير CSV (Excel)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th data-i18n="col_id">المعرّف</th>
+                <th data-i18n="col_title">العنوان</th>
+                <th data-i18n="col_url">الرابط</th>
+                <th data-i18n="col_words">الكلمات</th>
+                <th data-i18n="col_status">HTTP</th>
+                <th data-i18n="col_depth">العمق</th>
+                <th data-i18n="col_ai">مخرجات الذكاء الاصطناعي</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody">
+              <tr>
+                <td colspan="7" class="empty-cell" data-i18n="msg_no_results">لا توجد صفحات محفوظة حتى الآن.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
