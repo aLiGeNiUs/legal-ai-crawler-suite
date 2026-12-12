@@ -36,6 +36,14 @@ const BLOCK_TAGS: &[&str] = &[
     "blockquote",
 ];
 
+const SKIP_EXTENSIONS: &[&str] = &[
+    "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf", "csv", "zip",
+    "rar", "7z", "tar", "gz", "bz2", "xz", "iso", "dmg", "exe", "msi", "apk", "deb", "rpm", "jpg",
+    "jpeg", "png", "gif", "webp", "svg", "ico", "bmp", "tif", "tiff", "avif", "mp3", "wav", "ogg",
+    "flac", "aac", "m4a", "mp4", "mkv", "avi", "mov", "wmv", "webm", "flv", "css", "js", "mjs",
+    "map", "json", "xml", "rss", "atom", "woff", "woff2", "ttf", "otf", "eot",
+];
+
 /// ينظّف صفحة HTML بتمريرة تدفقية واحدة عبر lol_html دون بناء شجرة DOM في الذاكرة.
 pub fn clean_html_stream(html_bytes: &[u8], base_url: Option<&Url>) -> Result<ExtractResult, String> {
     let title_buf = Rc::new(RefCell::new(String::new()));
@@ -63,9 +71,9 @@ pub fn clean_html_stream(html_bytes: &[u8], base_url: Option<&Url>) -> Result<Ex
                         t.remove();
                         Ok(())
                     }),
-                    // وسم الروابط الموجودة داخل وسوم الضوضاء لتجاهلها قبل الملتقط العام
+                    // تجاهل الروابط الواقعة داخل الوسوم غير النصية/القوالب فقط، مع الإبقاء على اكتشاف روابط nav/footer/aside
                     element!(
-                        "nav a, footer a, aside a, form a, template a, noscript a, script a, style a, svg a, canvas a, iframe a",
+                        "template a, noscript a, script a, style a, svg a, canvas a, iframe a",
                         move |_| {
                             skip_link_mark.set(true);
                             Ok(())
@@ -174,6 +182,18 @@ pub fn clean_html_stream(html_bytes: &[u8], base_url: Option<&Url>) -> Result<Ex
     })
 }
 
+fn has_non_html_extension(path: &str) -> bool {
+    let segment = path.rsplit('/').next().unwrap_or("");
+    let Some((_, ext)) = segment.rsplit_once('.') else {
+        return false;
+    };
+    if ext.is_empty() {
+        return false;
+    }
+    let lower = ext.to_ascii_lowercase();
+    SKIP_EXTENSIONS.contains(&lower.as_str())
+}
+
 fn resolve_link(base: Option<&Url>, raw_href: &str) -> Option<String> {
     let href = raw_href.trim();
     if href.is_empty() || href.starts_with('#') {
@@ -196,6 +216,9 @@ fn resolve_link(base: Option<&Url>, raw_href: &str) -> Option<String> {
         return None;
     }
     if resolved.host_str().is_none() {
+        return None;
+    }
+    if has_non_html_extension(resolved.path()) {
         return None;
     }
     resolved.set_fragment(None);
@@ -241,16 +264,19 @@ mod tests {
             <style>body { color: red; }</style>
         </head>
         <body>
-            <nav><a href="/nav-ignored">قائمة محذوفة</a></nav>
+            <nav><a href="/statistics">قائمة محذوفة النص</a></nav>
             <article>
                 <h1>مرحباً بك في محرك Rust</h1>
                 <p>محتوى تقني نظيف تماماً بدون شجرة DOM.</p>
                 <a href="/article-1#top">مقال أول</a>
+                <a href="/files/report.PDF?dl=1">ملف PDF مرفوض</a>
+                <a href="/images/banner.jpg">صورة مرفوضة</a>
                 <a href="javascript:void(0)">رابط جافاسكربت</a>
                 <a href="https://example.org/docs">توثيق خارجي</a>
             </article>
+            <template><a href="/tpl-ignored">قالب محذوف</a></template>
             <script>const leaked = "must_not_appear";</script>
-            <footer>تذييل محذوف</footer>
+            <footer><a href="/about">تذييل محذوف النص</a></footer>
         </body>
         </html>"#
         .as_bytes();
@@ -263,13 +289,15 @@ mod tests {
         assert!(res.clean_text.contains("مرحباً بك في محرك Rust"));
         assert!(res.clean_text.contains("محتوى تقني نظيف تماماً"));
         assert!(!res.clean_text.contains("must_not_appear"));
-        assert!(!res.clean_text.contains("قائمة محذوفة"));
-        assert!(!res.clean_text.contains("تذييل محذوف"));
+        assert!(!res.clean_text.contains("قائمة محذوفة النص"));
+        assert!(!res.clean_text.contains("تذييل محذوف النص"));
         assert_eq!(
             res.links,
             vec![
+                "https://example.com/statistics".to_string(),
                 "https://example.com/article-1".to_string(),
                 "https://example.org/docs".to_string(),
+                "https://example.com/about".to_string(),
             ]
         );
     }

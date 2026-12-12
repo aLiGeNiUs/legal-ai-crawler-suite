@@ -1,6 +1,6 @@
 [package]
 name = "legal-ai-crawler-rust"
-version = "1.0.0"
+version = "1.0.1"
 description = "Legal AI Crawler Studio — Rust Edition (Tauri v2)"
 authors = ["Ali Al-Kazaly (aLi GeNiUs)"]
 edition = "2021"
